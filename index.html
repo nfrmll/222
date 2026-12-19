@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F9FF" />
+  <title>WBOZON Opt — Новогодний оптовый бутик</title>
+  <meta name="description" content="Светлый новогодний Telegram Mini App магазина WBOZON Opt с реальными фото и ценами из @WBOZON_Opt." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <style>
+    :root{
+      --bg:#F5F9FF;--card:#FFFFFF;--card-alt:#ECF3FB;--glass:rgba(255,255,255,.88);
+      --line:rgba(34,82,134,.1);--line-s:rgba(34,82,134,.18);
+      --ink:#172536;--ink2:#4E6178;--ink3:#6E8298;
+      --red:#C62828;--red-h:#A81E22;--gold:#C98F1E;--frost:#256FA8;
+      --shadow:0 12px 30px -18px rgba(34,82,134,.22);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,-apple-system,sans-serif;overscroll-behavior-y:none;overflow-x:clip;color-scheme:light}
+    body{min-height:100dvh}
+    button,input,textarea{font-family:inherit;color:inherit;touch-action:manipulation}
+    button{cursor:pointer;border:0;background:none;padding:0}
+    img{display:block;max-width:100%}
+    .display{font-family:'Cormorant Garamond',Georgia,serif}
+    .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+    .num{font-variant-numeric:tabular-nums}
+    .hide-sb{scrollbar-width:none;-ms-overflow-style:none}.hide-sb::-webkit-scrollbar{display:none}
+    .hidden{display:none!important}
+
+    /* Bright Sunlit Snowy Background */
+    .ambient{position:fixed;inset:0;z-index:-10;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#E8F3FF 0%,#F5F9FF 40%,#FFFFFF 100%)}
+    .orb{position:absolute;border-radius:999px;will-change:transform}
+    .orb1{top:-18%;left:-16%;width:74vw;height:74vw;max-width:680px;max-height:680px;background:radial-gradient(circle,rgba(120,184,244,.26),transparent 68%);animation:d1 18s ease-in-out infinite}
+    .orb2{top:10%;right:-20%;width:78vw;height:78vw;max-width:720px;max-height:720px;background:radial-gradient(circle,rgba(246,206,118,.24),transparent 68%);animation:d2 22s ease-in-out infinite}
+    .orb3{bottom:-22%;left:10%;width:74vw;height:74vw;max-width:680px;max-height:680px;background:radial-gradient(circle,rgba(226,94,100,.12),transparent 70%);animation:d3 26s ease-in-out infinite}
+    .stars{position:absolute;inset:0;opacity:.06;background-image:radial-gradient(#D49B2A 1px,transparent 1px);background-size:36px 36px}
+    @keyframes d1{0%,100%{transform:translate3d(-6%,-4%,0) scale(1)}50%{transform:translate3d(8%,6%,0) scale(1.08)}}
+    @keyframes d2{0%,100%{transform:translate3d(6%,8%,0) scale(1.05)}50%{transform:translate3d(-7%,-5%,0) scale(.96)}}
+    @keyframes d3{0%,100%{transform:translate3d(0,-6%,0) scale(.98)}50%{transform:translate3d(-4%,10%,0) scale(1.06)}}
+
+    /* Visible Falling Snow on Bright White */
+    .snow-layer{position:fixed;inset:0;z-index:25;overflow:hidden;pointer-events:none}
+    .flake{position:absolute;top:0;will-change:transform,opacity;animation:snowFall linear infinite}
+    .flake-dot{border-radius:999px;background:#fff;border:.5px solid rgba(120,178,228,.35);box-shadow:0 0 6px rgba(80,150,215,.28)}
+    .flake-svg{color:#7FB8E8;filter:drop-shadow(0 1px 3px rgba(37,111,168,.28))}
+    @keyframes snowFall{
+      0%{transform:translate3d(0,-10vh,0) rotate(0deg);opacity:0}
+      8%{opacity:var(--op,.9)}
+      50%{transform:translate3d(var(--dx,24px),48vh,0) rotate(140deg)}
+      92%{opacity:var(--op,.9)}
+      100%{transform:translate3d(calc(var(--dx,24px)*-0.45),110vh,0) rotate(280deg);opacity:0}
+    }
+    @keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.86)}}
+    .bulb{transform-box:fill-box;transform-origin:center;animation:twinkle 2.2s ease-in-out infinite}
+    .paused .orb,.paused .flake,.paused .bulb{animation-play-state:paused}
+    @keyframes fadeUp{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+    @keyframes sheetUp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
+    @keyframes storyBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @media(prefers-reduced-motion:reduce){.orb,.flake,.bulb{animation:none!important}}
+
+    /* Splash */
+    .splash{position:fixed;inset:0;z-index:80;background:linear-gradient(180deg,#E8F3FF 0%,#F5F9FF 50%,#FFFFFF 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s ease;cursor:pointer}
+    .splash.fade{opacity:0;pointer-events:none}
+    .splash-ring{width:92px;height:92px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(201,143,30,.38);background:#fff;box-shadow:0 14px 36px -14px rgba(198,40,40,.28)}
+
+    /* Header + Garland */
+    .header{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,0);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .header-in{position:relative;max-width:1280px;margin:0 auto;height:54px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+    .brand img{width:32px;height:32px;border-radius:999px;object-fit:cover;border:1.5px solid rgba(201,143,30,.5)}
+    .brand-name{font-size:22px;font-weight:600;letter-spacing:.02em;line-height:1}
+    .desk-nav{display:none;align-items:center;gap:26px;font-size:14px;font-weight:500}
+    .desk-nav button{color:var(--ink2)}
+    .desk-nav button.active{color:var(--red);font-weight:700}
+    .hdr-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .btn-ghost{height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(201,143,30,.4);background:#fff;font-size:12px;font-weight:600;color:var(--red);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .btn-desk-cart{display:none;height:36px;padding:0 14px;border-radius:12px;background:var(--red);color:#fff;font-size:12px;font-weight:700;align-items:center;gap:6px;white-space:nowrap}
+    .garland{position:absolute;left:0;right:0;bottom:-18px;height:22px;pointer-events:none;overflow:hidden}
+    .garland svg{width:100%;height:100%;display:block}
+    @media(min-width:768px){.desk-nav,.btn-desk-cart{display:inline-flex}.header-in{padding:0 24px}}
+
+    .main{max-width:1280px;margin:0 auto;padding:24px 16px calc(92px + env(safe-area-inset-bottom,0))}
+    @media(min-width:768px){.main{padding:28px 24px 48px}}
+
+    /* Stories */
+    .stories{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 6px;margin:0 -16px 18px}
+    @media(min-width:768px){.stories{margin:0 0 20px;padding:2px 0 6px}}
+    .story-btn{width:76px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .story-ring{padding:2.5px;border-radius:22px;background:linear-gradient(135deg,#D93036,#F5B82E,#3D9CE6)}
+    .story-ring.seen{background:#D1E2F4}
+    .story-pic{width:68px;height:68px;border-radius:19.5px;overflow:hidden;border:2px solid #fff;background:var(--card-alt)}
+    .story-pic img{width:100%;height:100%;object-fit:cover}
+    .story-lbl{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:500;color:var(--ink2);text-align:center}
+
+    /* Hero */
+    .hero{position:relative;border-radius:24px;overflow:hidden;background:#fff;border:1px solid rgba(201,143,30,.38);box-shadow:0 18px 42px -20px rgba(198,40,40,.28);cursor:pointer;margin-bottom:20px}
+    .hero-media{position:relative;aspect-ratio:16/10;width:100%;overflow:hidden}
+    @media(min-width:640px){.hero-media{aspect-ratio:21/9}}
+    .hero-media img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+    .hero:hover .hero-media img{transform:scale(1.03)}
+    .hero-scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(125,24,28,.84) 0%,rgba(184,40,46,.28) 54%,rgba(245,184,46,.16) 100%)}
+    .hero-body{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:18px 18px 30px}
+    @media(min-width:640px){.hero-body{padding:28px 32px 38px}}
+    .hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#FFE082;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+    .hero-title{margin:6px 0 0;max-width:640px;font-size:clamp(26px,4.2vw,46px);font-weight:600;line-height:1.05;color:#FFFFFF;text-wrap:balance;text-shadow:0 2px 10px rgba(0,0,0,.22)}
+    .hero-sub{margin:8px 0 0;max-width:520px;font-size:13px;color:rgba(255,255,255,.92);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .hero-cta{margin-top:14px;height:40px;padding:0 16px;border-radius:12px;background:#FFFFFF;color:var(--red);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+    .drift-svg{display:block;width:100%;height:20px;pointer-events:none}
+    @media(min-width:640px){.drift-svg{height:24px}}
+    .hero-drift{position:absolute;left:0;right:0;bottom:0}
+
+    /* Controls */
+    .controls{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+    .search-row{display:flex;gap:10px}
+    .search-wrap{position:relative;flex:1}
+    .search-wrap input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 36px 0 38px;font-size:14px;outline:none;box-shadow:0 4px 14px -10px rgba(34,82,134,.18)}
+    .search-wrap input:focus{border-color:var(--gold)}
+    .search-ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
+    .search-clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:999px;color:var(--ink3);display:flex;align-items:center;justify-content:center}
+    .sort-btn{height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin:0 -16px;padding-left:16px;padding-right:16px}
+    @media(min-width:640px){.cats{margin:0;padding-left:0;padding-right:0}}
+    .cat-btn{height:36px;padding:0 16px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;border:1px solid var(--line);background:#fff;color:var(--ink2)}
+    .cat-btn.active{background:var(--red);color:#fff;border-color:rgba(201,143,30,.5)}
+
+    /* Grid */
+    .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+    .sec-title{margin:0;font-size:28px;font-weight:600;line-height:1.1}
+    .sec-count{font-size:12px;color:var(--ink3)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+    @media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+    .pcard{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .18s ease;animation:fadeUp .38s ease both}
+    .pcard:hover{transform:translateY(-2px)}
+    .pimg{position:relative;aspect-ratio:4/5;background:var(--card-alt);overflow:hidden}
+    .pimg img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+    .pcard:hover .pimg img{transform:scale(1.04)}
+    .pacts{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;gap:4px;z-index:2}
+    .pact{width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.9);color:var(--ink);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 2px 8px rgba(34,82,134,.14)}
+    .pact.fav{color:var(--red)}
+    .pact.cmp{background:var(--red);color:#fff}
+    .pbadges{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;pointer-events:none;font-size:11px;font-weight:600}
+    .pbadge{padding:2px 8px;border-radius:6px;background:rgba(23,37,54,.68);color:#fff;backdrop-filter:blur(6px)}
+    .pbadge.light{background:rgba(255,255,255,.92);color:var(--ink)}
+    .pbody{padding:12px 13px 13px;display:flex;flex-direction:column;flex:1}
+    .pmeta{font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ptitle{margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .pmargin{margin:5px 0 0;font-size:11px;font-weight:600;color:var(--frost)}
+    .pfoot{margin-top:auto;padding-top:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+    .pprice{font-size:17px;font-weight:700;line-height:1}
+    .pold{margin-top:4px;font-size:11px;color:var(--ink3);text-decoration:line-through}
+    .ptier{margin-top:4px;font-size:11px;color:var(--ink3)}
+    .add-btn{width:42px;height:42px;border-radius:12px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;flex-shrink:0}
+    .add-btn.ok{background:var(--gold);color:#fff}
+
+    /* Footer */
+    .footer-wrap{margin-top:36px}
+    .footer-drift{margin-bottom:-4px;padding:0 12px}
+    .footer{border-radius:24px;background:#fff;border:1px solid rgba(201,143,30,.28);padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+    @media(min-width:640px){.footer{flex-direction:row;align-items:center;justify-content:space-between;padding:24px}}
+    .mgrs{display:flex;flex-wrap:wrap;gap:8px}
+    .mgr-btn{height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(201,143,30,.32);background:var(--bg);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+
+    /* Bottom Nav */
+    .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+    .bnav-in{position:relative;max-width:520px;margin:0 auto;height:60px;display:grid;grid-template-columns:repeat(4,1fr)}
+    .bnav-ind{position:absolute;top:0;left:0;height:2.5px;width:25%;transition:transform .25s cubic-bezier(.16,1,.3,1);display:flex;justify-content:center}
+    .bnav-ind i{display:block;width:40px;height:100%;border-radius:999px;background:var(--red)}
+    .bnav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink3);font-size:11px;font-weight:500}
+    .bnav-btn.active{color:var(--red);font-weight:700}
+    .bnav-ic{position:relative;font-size:19px;line-height:1}
+    .bnav-cnt{position:absolute;top:-6px;right:-11px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    @media(min-width:768px){.bnav{display:none}}
+
+    .cmp-float{position:fixed;right:16px;bottom:76px;z-index:35;height:44px;padding:0 16px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:700;box-shadow:0 10px 26px rgba(198,40,40,.32);display:inline-flex;align-items:center;gap:6px}
+    @media(min-width:768px){.cmp-float{bottom:24px}}
+    .toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:70;padding:9px 16px;border-radius:999px;background:var(--red);color:#fff;border:1px solid rgba(255,224,130,.6);font-size:12px;font-weight:600;box-shadow:0 10px 26px rgba(198,40,40,.32);white-space:nowrap;pointer-events:none}
+
+    /* Modals */
+    .backdrop{position:fixed;inset:0;z-index:60;background:rgba(23,37,54,.45);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+    @media(min-width:768px){.backdrop{align-items:center;padding:20px}}
+    .sheet{width:100%;max-width:940px;max-height:92dvh;background:#fff;color:var(--ink);border-radius:26px 26px 0 0;overflow:hidden;display:flex;flex-direction:column;animation:sheetUp .3s cubic-bezier(.16,1,.3,1)}
+    @media(min-width:768px){.sheet{border-radius:26px}}
+    .sheet-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-shrink:0}
+    .sheet-scroll{overflow-y:auto;flex:1;overscroll-behavior:contain}
+    .sheet-grid{display:grid}
+    @media(min-width:768px){.sheet-grid{grid-template-columns:1fr 1fr}}
+    .gallery-main{position:relative;aspect-ratio:4/5;background:var(--card-alt);overflow:hidden}
+    @media(min-width:768px){.gallery-main{aspect-ratio:1/1}}
+    .gallery-main img{width:100%;height:100%;object-fit:cover}
+    .g-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.9);color:var(--ink);font-size:20px;display:flex;align-items:center;justify-content:center}
+    .g-prev{left:10px}.g-next{right:10px}
+    .thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--card-alt)}
+    .thumb{width:54px;height:54px;border-radius:10px;overflow:hidden;flex-shrink:0;border:2px solid transparent;opacity:.65}
+    .thumb.active{border-color:var(--red);opacity:1}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .pdp-info{padding:18px;display:flex;flex-direction:column;gap:16px}
+    .tiers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    @media(min-width:520px){.tiers{grid-template-columns:repeat(4,1fr)}}
+    .tier{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;text-align:left}
+    .tier.active{background:var(--red);color:#fff;border-color:var(--gold)}
+    .tier small{display:block;font-size:11px;opacity:.78}
+    .tier strong{display:block;font-size:13px;margin-top:2px}
+    .box-card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+    .seg{display:inline-flex;background:#fff;border-radius:9px;padding:2px;border:1px solid var(--line)}
+    .seg button{padding:5px 10px;border-radius:7px;font-size:11px;font-weight:600;color:var(--ink2)}
+    .seg button.active{background:var(--red);color:#fff}
+    .stepper{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:2px}
+    .stepper button{width:36px;height:36px;border-radius:9px;font-size:17px;font-weight:600}
+    .stepper span{min-width:26px;text-align:center;font-size:13px;font-weight:700}
+    input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:var(--line-s);outline:none;margin-top:6px}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:999px;background:var(--red);border:2px solid #fff;box-shadow:0 2px 8px rgba(198,40,40,.35);cursor:pointer}
+    .sheet-foot{border-top:1px solid var(--line);background:var(--glass);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0));display:flex;align-items:center;gap:12px;flex-shrink:0}
+    .btn-primary{height:48px;padding:0 22px;border-radius:16px;background:var(--red);color:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn-sec{height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line-s);background:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+
+    .cart-grid{display:grid;gap:20px}
+    @media(min-width:960px){.cart-grid{grid-template-columns:7fr 5fr;align-items:start}}
+    .cline{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+    .cline img{width:76px;height:94px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--card-alt)}
+    .form-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+    .delivs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .deliv{border-radius:12px;padding:10px;text-align:left;background:var(--bg);border:1px solid transparent}
+    .deliv.active{background:var(--red);color:#fff}
+    .field{width:100%;height:46px;border-radius:12px;border:1px solid var(--line-s);background:var(--bg);padding:0 13px;font-size:14px;outline:none}
+    .field:focus{border-color:var(--gold)}
+    textarea.field{height:auto;padding:12px 13px;resize:none}
+    .empty{max-width:420px;margin:52px auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+    .empty-ic{width:64px;height:64px;border-radius:999px;background:var(--card-alt);display:flex;align-items:center;justify-content:center;font-size:28px}
+    .ord-grid{display:grid;gap:14px}
+    @media(min-width:768px){.ord-grid{grid-template-columns:1fr 1fr}}
+    .ord-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+    .cmp-tbl{width:100%;min-width:460px;border-collapse:collapse;font-size:12px;text-align:left}
+    .cmp-tbl td,.cmp-tbl th{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+
+    .story-modal{position:fixed;inset:0;z-index:75;background:rgba(23,37,54,.88);display:flex;align-items:center;justify-content:center}
+    .story-box{position:relative;width:100%;max-width:460px;height:100dvh;background:#1B2B40;overflow:hidden}
+    @media(min-width:640px){.story-box{height:86dvh;border-radius:24px}}
+    .story-box img{width:100%;height:100%;object-fit:cover}
+    .story-scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.5),transparent 30%,rgba(0,0,0,.86))}
+    .story-top{position:absolute;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top,0)) 16px 0;z-index:3}
+    .story-bars{display:flex;gap:5px}
+    .story-bar{flex:1;height:2.5px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}
+    .story-bar i{display:block;height:100%;background:#fff;transform-origin:left center}
+    .story-bar i.done{transform:scaleX(1)}.story-bar i.run{animation:storyBar 5.5s linear forwards}.story-bar i.todo{transform:scaleX(0)}
+    .story-bot{position:absolute;left:0;right:0;bottom:0;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0));color:#fff;z-index:3}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="stars"></div>
+  </div>
+  <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
+
+  <div id="splash" class="splash" role="button" tabindex="0">
+    <div class="splash-ring">
+      <svg width="58" height="58" viewBox="0 0 48 48" fill="none">
+        <path d="M24 4L40 9.5V22.5C40 32.8 33.1 40.3 24 44C14.9 40.3 8 32.8 8 22.5V9.5L24 4Z" stroke="#C62828" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M24 7.8L36.5 12.1V22.2C36.5 30.6 31 36.8 24 39.9C17 36.8 11.5 30.6 11.5 22.2V12.1L24 7.8Z" stroke="#C98F1E" stroke-width="1"/>
+        <path d="M24 16v16M16 24h16M18.3 18.3l11.4 11.4M29.7 18.3L18.3 29.7" stroke="#C98F1E" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="display" style="font-size:32px;font-weight:600;letter-spacing:.05em">WBOZON Opt</div>
+    <div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#C98F1E;font-weight:700">✦ С наступающим Новым годом ✦</div>
+  </div>
+
+  <header class="header">
+    <div class="header-in">
+      <button type="button" class="brand" id="logoBtn">
+        <img id="hdrAvatar" src="./images/avatar.jpg" alt="WBOZON_Opt" />
+        <span class="display brand-name" id="hdrTitle">WBOZON_Opt</span>
+      </button>
+      <nav class="desk-nav" id="deskNav"></nav>
+      <div class="hdr-actions">
+        <button type="button" class="btn-ghost" id="tgChannelBtn">@WBOZON_Opt</button>
+        <button type="button" class="btn-desk-cart" id="deskCartBtn">Корзина <span class="mono" id="deskCartCnt"></span></button>
+      </div>
+      <div class="garland" aria-hidden="true" id="garland"></div>
+    </div>
+  </header>
+
+  <main class="main" id="main"></main>
+  <button type="button" class="cmp-float hidden" id="cmpFloat"></button>
+  <div class="toast hidden" id="toast" role="status"></div>
+  <nav class="bnav" aria-label="Основная навигация"><div class="bnav-in" id="bnav"></div></nav>
+  <div id="modalRoot"></div>
+
+  <script id="catalogData" type="application/json">{"channel": {"username": "WBOZON_Opt", "url": "https://t.me/WBOZON_Opt", "title": "WBOZON_Opt", "avatarUrl": "./images/avatar.jpg", "subscribers": "2.82K subscribers", "description": "Южные Ворота\nЛиния.20-павильон 02.\nМы работаем оптом и в розницу\nВсе цены зависят от количества и курса $ уточняйте !\nУ НАС ЛУЧШИЕ ЦЕНЫ !\nОтправляем по всей РФ 🇷🇺\n+7 (925) 057-74-43 Имам @imam_Akimbekov\n+7(999) 960-22-54 Давид @ffttvt", "address": "МКАД, 19-й км, ТК Южные Ворота, Линия 20, павильон 02", "managers": [{"phone": "+7 (925) 057-74-43", "name": "Имам", "username": "imam_Akimbekov"}, {"phone": "+7(999) 960-22-54", "name": "Давид", "username": "ffttvt"}], "mode": "public_feed", "lastSyncedAt": "2026-12-19T17:13:28.693Z", "totalPostsSynced": 22}, "products": [{"id": "tg-9097", "sku": "WBZ-9097", "title": "Массажёр для рук", "subtitle": "Доставка: по всей России.", "category": "health", "categoryLabel": "Массаж и спорт", "price": 850, "suggestedRetailPrice": 2100, "marketplaceCommissionPct": 22, "logisticsCost": 145, "boxQty": 20, "moq": 1, "stock": 200, "sizes": ["1 шт", "Коробка (20 шт)"], "images": ["./images/post_9097_1.jpg"], "description": "🔆 Массажёр для рук оптом — доставка по всей России\n📦 В коробке: 20 шт.\n💰 Цена: 850\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#9097"}, {"label": "Категория", "value": "Массаж и спорт"}, {"label": "Фасовка", "value": "20 шт в коробке"}, {"label": "Просмотры", "value": "216"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 850}, {"minQty": 5, "label": "5–19 шт", "price": 800}, {"minQty": 20, "label": "20–49 шт", "price": 760}, {"minQty": 50, "label": "50+ шт", "price": 710}], "tag": "Коробка 20 шт", "views": "216", "isHit": true, "isNew": true, "sourcePostId": 9097, "sourceUrl": "https://t.me/WBOZON_Opt/9097", "updatedAt": "2026-12-16T13:24:18+00:00"}, {"id": "tg-8959", "sku": "WBZ-8959", "title": "Умный очки Ray Ban", "subtitle": "Доставка: по всей России.", "category": "electronics", "categoryLabel": "Электроника", "price": 3550, "suggestedRetailPrice": 8700, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 50, "moq": 1, "stock": 500, "sizes": ["1 шт", "Коробка (50 шт)"], "images": ["./images/post_8959_1.jpg"], "description": "🔆 Умный очки Ray Ban оптом — доставка по всей России\n📦 В коробке: 50 шт.\n💰 Цена: 3550₽. От 150шт.\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8959"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "50 шт в коробке"}, {"label": "Просмотры", "value": "398"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 3550}, {"minQty": 5, "label": "5–19 шт", "price": 3340}, {"minQty": 20, "label": "20–49 шт", "price": 3160}, {"minQty": 50, "label": "50+ шт", "price": 2980}], "tag": "Коробка 50 шт", "views": "398", "isHit": false, "isNew": true, "sourcePostId": 8959, "sourceUrl": "https://t.me/WBOZON_Opt/8959", "updatedAt": "2026-12-07T05:03:54+00:00"}, {"id": "tg-8865", "sku": "WBZ-8865", "title": "Обогреватель", "subtitle": "Доставка: по всей России.", "category": "climate", "categoryLabel": "Климат и дом", "price": 599, "suggestedRetailPrice": 1500, "marketplaceCommissionPct": 22, "logisticsCost": 145, "moq": 1, "stock": 50, "sizes": ["1 шт"], "images": ["./images/post_8865_1.jpg"], "description": "🔅 Обогреватель оптом — доставка по всей России\n📦 В коробке: Узнать!\n💰 Цена: 599₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8865"}, {"label": "Категория", "value": "Климат и дом"}, {"label": "Просмотры", "value": "279"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 599}, {"minQty": 5, "label": "5–19 шт", "price": 560}, {"minQty": 20, "label": "20–49 шт", "price": 530}, {"minQty": 50, "label": "50+ шт", "price": 500}], "views": "279", "isHit": true, "isNew": true, "sourcePostId": 8865, "sourceUrl": "https://t.me/WBOZON_Opt/8865", "updatedAt": "2026-11-24T06:15:07+00:00"}, {"id": "tg-8841", "sku": "WBZ-8841", "title": "Вафельница", "subtitle": "Доставка: по всей России.", "category": "kitchen", "categoryLabel": "Кухня", "price": 350, "suggestedRetailPrice": 900, "marketplaceCommissionPct": 22, "logisticsCost": 145, "boxQty": 40, "moq": 1, "stock": 400, "sizes": ["1 шт", "Коробка (40 шт)"], "images": ["./images/post_8841_1.jpg"], "description": "🔆 Вафельница оптом — доставка по всей России\n📦 В коробке: 40 шт.\n💰 Цена: 350₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8841"}, {"label": "Категория", "value": "Кухня"}, {"label": "Фасовка", "value": "40 шт в коробке"}, {"label": "Просмотры", "value": "277"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 350}, {"minQty": 5, "label": "5–19 шт", "price": 330}, {"minQty": 20, "label": "20–49 шт", "price": 310}, {"minQty": 50, "label": "50+ шт", "price": 290}], "tag": "Коробка 40 шт", "views": "277", "isHit": true, "isNew": true, "sourcePostId": 8841, "sourceUrl": "https://t.me/WBOZON_Opt/8841", "updatedAt": "2026-11-24T05:43:48+00:00"}, {"id": "tg-8794", "sku": "WBZ-8794", "title": "Боксерский тренажёр", "subtitle": "Доставка: по всей России.", "category": "health", "categoryLabel": "Массаж и спорт", "price": 990, "suggestedRetailPrice": 2400, "marketplaceCommissionPct": 22, "logisticsCost": 145, "boxQty": 10, "moq": 1, "stock": 100, "sizes": ["1 шт", "Коробка (10 шт)"], "images": ["./images/post_8794_1.jpg"], "description": "🔆 Боксерский тренажёр оптом — доставка по всей России\n📦 В коробке: 10 шт.\n💰 Цена: 990₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8794"}, {"label": "Категория", "value": "Массаж и спорт"}, {"label": "Фасовка", "value": "10 шт в коробке"}, {"label": "Просмотры", "value": "162"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 990}, {"minQty": 5, "label": "5–19 шт", "price": 930}, {"minQty": 20, "label": "20–49 шт", "price": 880}, {"minQty": 50, "label": "50+ шт", "price": 830}], "tag": "Коробка 10 шт", "views": "162", "isHit": true, "isNew": true, "sourcePostId": 8794, "sourceUrl": "https://t.me/WBOZON_Opt/8794", "updatedAt": "2026-11-20T13:19:47+00:00"}, {"id": "tg-8792", "sku": "WBZ-8792", "title": "Мультирезка 3 в 1", "subtitle": "Доставка: по всей России.", "category": "kitchen", "categoryLabel": "Кухня", "price": 800, "suggestedRetailPrice": 2000, "marketplaceCommissionPct": 22, "logisticsCost": 145, "moq": 1, "stock": 50, "sizes": ["1 шт"], "images": ["./images/post_8792_1.jpg", "./images/post_8792_2.jpg"], "description": "Мультирезка 3 в 1 — компактная овощерезка для быстрой нарезки и шинковки овощей, фруктов, сыра и орехов. В комплекте 3 насадки, острые лезвия из нержавеющей стали, удобная конструкция и простая очистка. Отличный помощник для приготовления салатов и домашних блюд.\nЦена 800₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8792"}, {"label": "Категория", "value": "Кухня"}, {"label": "Просмотры", "value": "169"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 800}, {"minQty": 5, "label": "5–19 шт", "price": 750}, {"minQty": 20, "label": "20–49 шт", "price": 710}, {"minQty": 50, "label": "50+ шт", "price": 670}], "tag": "2 фото", "views": "169", "isHit": true, "isNew": true, "sourcePostId": 8792, "sourceUrl": "https://t.me/WBOZON_Opt/8792", "updatedAt": "2026-11-20T13:19:30+00:00"}, {"id": "tg-8555", "sku": "WBZ-8555", "title": "M50 SERIES — WiFi 6 / 4G роутер + Power Bank", "subtitle": "Бери интернет с собой куда угодно! Компактный портативный роутер с поддержкой новейшего ст", "category": "electronics", "categoryLabel": "Электроника", "price": 1500, "suggestedRetailPrice": 3700, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 40, "moq": 1, "stock": 400, "sizes": ["1 шт", "Коробка (40 шт)"], "images": ["./images/post_8555_1.jpg"], "description": "🔆 M50 SERIES — WiFi 6 4G роутер + Power Bank 10000 мАч в одном устройстве оптом — доставка по всей России\n✅Бери интернет с собой куда угодно! Компактный портативный роутер с поддержкой новейшего стандарта WiFi 6 обеспечивает стабильное и быстрое соединение до 11 устройств одновременно — идеально для семьи, друзей или команды в поездке.\n✅ 4G + WiFi 6 — высокая скорость и надёжный сигнал\n✅ До 11 подключений — раздавай интернет всей компании\n✅ Встроенный power bank 10000 мАч — заряжай телефон в дороге\n✅ 24–48 часов автономной работы при обычном использовании — без розетки день, а то и два\n✅ Компактный размер — легко помещается в карман или сумку\nНезаменим в путешествиях, командировках, кемпинге и на всех случаях, где нужен стабильный интернет без привязки к проводам и розеткам. Одно устройство — интернет и зарядка всегда под рукой!\n📦 В коробке: 40шт.\n💰 Цена: 1500₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8555"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "40 шт в коробке"}, {"label": "Просмотры", "value": "255"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 1500}, {"minQty": 5, "label": "5–19 шт", "price": 1410}, {"minQty": 20, "label": "20–49 шт", "price": 1340}, {"minQty": 50, "label": "50+ шт", "price": 1260}], "tag": "Коробка 40 шт", "views": "255", "isHit": true, "isNew": false, "sourcePostId": 8555, "sourceUrl": "https://t.me/WBOZON_Opt/8555", "updatedAt": "2026-11-05T11:17:25+00:00"}, {"id": "tg-8443", "sku": "WBZ-8443", "title": "Массажёр для ног", "subtitle": "Доставка: по всей России.", "category": "health", "categoryLabel": "Массаж и спорт", "price": 2400, "suggestedRetailPrice": 5900, "marketplaceCommissionPct": 22, "logisticsCost": 145, "boxQty": 2, "moq": 1, "stock": 20, "sizes": ["1 шт", "Коробка (2 шт)"], "images": ["./images/post_8443_1.jpg"], "description": "🔆 Массажёр для ног оптом — доставка по всей России\n📦 В коробке: 2шт.\n💰 Цена: 2400₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8443"}, {"label": "Категория", "value": "Массаж и спорт"}, {"label": "Фасовка", "value": "2 шт в коробке"}, {"label": "Просмотры", "value": "194"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 2400}, {"minQty": 5, "label": "5–19 шт", "price": 2260}, {"minQty": 20, "label": "20–49 шт", "price": 2140}, {"minQty": 50, "label": "50+ шт", "price": 2020}], "tag": "Коробка 2 шт", "views": "194", "isHit": false, "isNew": false, "sourcePostId": 8443, "sourceUrl": "https://t.me/WBOZON_Opt/8443", "updatedAt": "2026-10-29T09:06:44+00:00"}, {"id": "tg-8387", "sku": "WBZ-8387", "title": "Насос компрессор", "subtitle": "Доставка: по всей России.", "category": "tools", "categoryLabel": "Инструмент и авто", "price": 1350, "suggestedRetailPrice": 3300, "marketplaceCommissionPct": 22, "logisticsCost": 220, "boxQty": 6, "moq": 1, "stock": 60, "sizes": ["1 шт", "Коробка (6 шт)"], "images": ["./images/post_8387_1.jpg"], "description": "🔆 Насос компрессор оптом — доставка по всей России\n📦 В коробке: 6 шт.\n💰 Цена: 1350₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8387"}, {"label": "Категория", "value": "Инструмент и авто"}, {"label": "Фасовка", "value": "6 шт в коробке"}, {"label": "Просмотры", "value": "264"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 1350}, {"minQty": 5, "label": "5–19 шт", "price": 1270}, {"minQty": 20, "label": "20–49 шт", "price": 1200}, {"minQty": 50, "label": "50+ шт", "price": 1130}], "tag": "Коробка 6 шт", "views": "264", "isHit": true, "isNew": false, "sourcePostId": 8387, "sourceUrl": "https://t.me/WBOZON_Opt/8387", "updatedAt": "2026-10-26T04:28:06+00:00"}, {"id": "tg-8382", "sku": "WBZ-8382", "title": "Лазерный фотоэпилятор IPL с ЖК-дисплеем", "subtitle": "лазерный эпилятор с ЖК-", "category": "health", "categoryLabel": "Массаж и спорт", "price": 1499, "suggestedRetailPrice": 3700, "marketplaceCommissionPct": 22, "logisticsCost": 145, "boxQty": 30, "moq": 1, "stock": 300, "sizes": ["1 шт", "Коробка (30 шт)"], "images": ["./images/post_8382_1.jpg", "./images/post_8382_2.jpg", "./images/post_8382_3.jpg", "./images/post_8382_4.jpg", "./images/post_8382_5.jpg"], "description": "⤵️сново в Наличии\n🔝Профессиональный постоянный\n🆗лазерный эпилятор с ЖК-\nдисплеем, IPL-машина для удаления волос, фотоэпилятор, безболезненный 900000 Флэш для женщин\nЦена 1499\nЦена опт 💣\n📣В коробке 30шт\n🎨Цвет белый\n🎨Цвет изумруд", "specs": [{"label": "Пост в канале", "value": "#8382"}, {"label": "Категория", "value": "Массаж и спорт"}, {"label": "Фасовка", "value": "30 шт в коробке"}, {"label": "Просмотры", "value": "253"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 1499}, {"minQty": 5, "label": "5–19 шт", "price": 1410}, {"minQty": 20, "label": "20–49 шт", "price": 1330}, {"minQty": 50, "label": "50+ шт", "price": 1260}], "tag": "Коробка 30 шт", "views": "253", "isHit": true, "isNew": false, "sourcePostId": 8382, "sourceUrl": "https://t.me/WBOZON_Opt/8382", "updatedAt": "2026-10-26T04:25:39+00:00"}, {"id": "tg-8380", "sku": "WBZ-8380", "title": "Пылесос", "subtitle": "Доставка: по всей России.", "category": "tools", "categoryLabel": "Инструмент и авто", "price": 500, "suggestedRetailPrice": 1200, "marketplaceCommissionPct": 22, "logisticsCost": 220, "boxQty": 20, "moq": 1, "stock": 200, "sizes": ["1 шт", "Коробка (20 шт)"], "images": ["./images/post_8380_1.jpg"], "description": "🔆 Пылесос  — доставка по всей России\n📦 В коробке: 20 шт.\n💰 Цена: 500₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8380"}, {"label": "Категория", "value": "Инструмент и авто"}, {"label": "Фасовка", "value": "20 шт в коробке"}, {"label": "Просмотры", "value": "232"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 500}, {"minQty": 5, "label": "5–19 шт", "price": 470}, {"minQty": 20, "label": "20–49 шт", "price": 450}, {"minQty": 50, "label": "50+ шт", "price": 420}], "tag": "Коробка 20 шт", "views": "232", "isHit": true, "isNew": false, "sourcePostId": 8380, "sourceUrl": "https://t.me/WBOZON_Opt/8380", "updatedAt": "2026-10-24T15:36:31+00:00"}, {"id": "tg-8183", "sku": "WBZ-8183", "title": "Боксёрская груша", "subtitle": "Доставка: по всей России.", "category": "health", "categoryLabel": "Массаж и спорт", "price": 550, "suggestedRetailPrice": 1300, "marketplaceCommissionPct": 22, "logisticsCost": 145, "boxQty": 24, "moq": 1, "stock": 240, "sizes": ["1 шт", "Коробка (24 шт)"], "images": ["./images/post_8183_1.jpg", "./images/post_8183_2.jpg"], "description": "🔆 Боксёрская груша оптом — доставка по всей России\n📦 В коробке: 24шт.\n💰 Цена: 550₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8183"}, {"label": "Категория", "value": "Массаж и спорт"}, {"label": "Фасовка", "value": "24 шт в коробке"}, {"label": "Просмотры", "value": "192"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 550}, {"minQty": 5, "label": "5–19 шт", "price": 520}, {"minQty": 20, "label": "20–49 шт", "price": 490}, {"minQty": 50, "label": "50+ шт", "price": 460}], "tag": "Коробка 24 шт", "views": "192", "isHit": true, "isNew": false, "sourcePostId": 8183, "sourceUrl": "https://t.me/WBOZON_Opt/8183", "updatedAt": "2026-10-10T10:55:19+00:00"}, {"id": "tg-8019", "sku": "WBZ-8019", "title": "Проектор А10 мини", "subtitle": "Доставка: по всей России.", "category": "electronics", "categoryLabel": "Электроника", "price": 3000, "suggestedRetailPrice": 7400, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 20, "moq": 1, "stock": 200, "sizes": ["1 шт", "Коробка (20 шт)"], "images": ["./images/post_8019_1.jpg"], "description": "🔅 Проектор А10 мини оптом — доставка по всей России\n📦 В коробке: 20шт.\n💰 Цена оптом: 3000₽\n💰 Цена розница: 3200₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8019"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "20 шт в коробке"}, {"label": "Просмотры", "value": "143"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 3000}, {"minQty": 5, "label": "5–19 шт", "price": 2820}, {"minQty": 20, "label": "20–49 шт", "price": 2670}, {"minQty": 50, "label": "50+ шт", "price": 2520}], "tag": "Коробка 20 шт", "views": "143", "isHit": false, "isNew": false, "sourcePostId": 8019, "sourceUrl": "https://t.me/WBOZON_Opt/8019", "updatedAt": "2026-09-26T08:02:42+00:00"}, {"id": "tg-8018", "sku": "WBZ-8018", "title": "Проектор А10", "subtitle": "Доставка: по всей России.", "category": "electronics", "categoryLabel": "Электроника", "price": 3600, "suggestedRetailPrice": 8800, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 12, "moq": 1, "stock": 120, "sizes": ["1 шт", "Коробка (12 шт)"], "images": ["./images/post_8018_1.jpg"], "description": "🔅 Проектор А10 оптом — доставка по всей России\n📦 В коробке: 12шт.\n💰 Цена розница: 3600₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#8018"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "12 шт в коробке"}, {"label": "Просмотры", "value": "146"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 3600}, {"minQty": 5, "label": "5–19 шт", "price": 3380}, {"minQty": 20, "label": "20–49 шт", "price": 3200}, {"minQty": 50, "label": "50+ шт", "price": 3020}], "tag": "Коробка 12 шт", "views": "146", "isHit": false, "isNew": false, "sourcePostId": 8018, "sourceUrl": "https://t.me/WBOZON_Opt/8018", "updatedAt": "2026-09-26T08:02:14+00:00"}, {"id": "tg-7935", "sku": "WBZ-7935", "title": "Камера видеонаблюдения премиум (Wi-Fi)", "subtitle": "Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустры", "category": "electronics", "categoryLabel": "Электроника", "price": 1080, "suggestedRetailPrice": 2600, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 48, "moq": 1, "stock": 480, "sizes": ["1 шт", "Коробка (48 шт)"], "images": ["./images/post_7935_1.jpg"], "description": "🔆 Камера видеонаблюдения американской качество (Wi-Fi) — доставка по всей России\n⚠️Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустрый приложение, полностью на русском, подключение займёт меньше 1 минут).\n✅️Тех. ХАРАКТЕРИСТИКИ:\n🔶️ 4 МП\n🔶️ Водонепроницаемость IP66\n🔶️ H.265 + поддержка карты памяти до 256 ГБ\n🔶️ Голосовая сигнализация\n🔶️ Двусторонняя аудиосвязь\n🔶️ Обнаружение человека\n🔶️ Бесплатное приложение, быстрое подключение и простая установка\n🔶️ Push-уведомления\n🔶️ Возможность предоставить доступ нескольким пользователям\n🔶️ Полноцветное ночное видение\n🔶️ Просмотр видео в режиме реального времени\n🔶️ Локальная или облачная запись и воспроизведение видео\n📦 В коробке: 48шт.\n💰 Цена: 1080₽\n💳 Есть розница\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#7935"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "48 шт в коробке"}, {"label": "Просмотры", "value": "206"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 1080}, {"minQty": 5, "label": "5–19 шт", "price": 1020}, {"minQty": 20, "label": "20–49 шт", "price": 960}, {"minQty": 50, "label": "50+ шт", "price": 910}], "tag": "Коробка 48 шт", "views": "206", "isHit": true, "isNew": false, "sourcePostId": 7935, "sourceUrl": "https://t.me/WBOZON_Opt/7935", "updatedAt": "2026-09-21T07:03:04+00:00"}, {"id": "tg-7934", "sku": "WBZ-7934", "title": "Камера видеонаблюдения премиум (5G/Wi-Fi)", "subtitle": "Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустры", "category": "electronics", "categoryLabel": "Электроника", "price": 2600, "suggestedRetailPrice": 6400, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 27, "moq": 1, "stock": 270, "sizes": ["1 шт", "Коробка (27 шт)"], "images": ["./images/post_7934_1.jpg"], "description": "🔆 Камера видеонаблюдения американской качество (5G/Wi-Fi) — доставка по всей России\n⚠️Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустрый приложение, полностью на русском, подключение займёт меньше 1 минут).\n✅️Тех. ХАРАКТЕРИСТИКИ:\n🔶️ 15 МП (5+5+5 МП)\n🔶️ 3 объектива\n🔶️ Водонепроницаемость IP66\n🔶️ H.265 + поддержка карты памяти до 256 ГБ\n🔶️ Голосовая сигнализация\n🔶️ Двусторонняя аудиосвязь\n🔶️ Обнаружение человека\n🔶️ Бесплатное приложение, быстрое подключение и простая установка\n🔶️ Push-уведомления\n🔶️ Возможность предоставить доступ нескольким пользователям\n🔶️ Полноцветное ночное видение\n🔶️ Просмотр видео в режиме реального времени\n🔶️ Локальная или облачная запись и воспроизведение видео\n📦 В коробке: 27шт.\n💰 Цена: 2600₽\n💳 Есть розница\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#7934"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "27 шт в коробке"}, {"label": "Просмотры", "value": "178"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 2600}, {"minQty": 5, "label": "5–19 шт", "price": 2440}, {"minQty": 20, "label": "20–49 шт", "price": 2310}, {"minQty": 50, "label": "50+ шт", "price": 2180}], "tag": "Коробка 27 шт", "views": "178", "isHit": false, "isNew": false, "sourcePostId": 7934, "sourceUrl": "https://t.me/WBOZON_Opt/7934", "updatedAt": "2026-09-21T07:03:04+00:00"}, {"id": "tg-7933", "sku": "WBZ-7933", "title": "Камера видеонаблюдения премиум (4G)", "subtitle": "Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустры", "category": "electronics", "categoryLabel": "Электроника", "price": 2850, "suggestedRetailPrice": 7000, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 12, "moq": 1, "stock": 120, "sizes": ["1 шт", "Коробка (12 шт)"], "images": ["./images/post_7933_1.jpg"], "description": "🔆 Камера видеонаблюдения американской качество (4G) — доставка по всей России\n⚠️Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустрый приложение, полностью на русском, подключение займёт меньше 1 минут).\n✅️Тех. ХАРАКТЕРИСТИКИ:\n🔶️ 6 МП (3+3 МП)\n🔶️ 2 объектива\n🔶️ Солнечная панель мощностью 7 Вт\n🔶️ Встроенный аккумулятор ёмкостью 7200 мА·ч\n🔶️ Водонепроницаемость IP66\n🔶️ H.265 + поддержка карты памяти до 256 ГБ\n🔶️ Голосовая сигнализация\n🔶️ Двусторонняя аудиосвязь\n🔶️ Обнаружение человека\n🔶️ Бесплатное приложение, быстрое подключение и простая установка\n🔶️ Push-уведомления\n🔶️ Возможность предоставить доступ нескольким пользователям\n🔶️ Полноцветное ночное видение\n🔶️ Просмотр видео в режиме реального времени\n🔶️ Локальная или облачная запись и воспроизведение видео\n📦 В коробке: 12шт.\n💰 Цена: 2850₽\n💳 Есть розница\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#7933"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "12 шт в коробке"}, {"label": "Просмотры", "value": "157"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 2850}, {"minQty": 5, "label": "5–19 шт", "price": 2680}, {"minQty": 20, "label": "20–49 шт", "price": 2540}, {"minQty": 50, "label": "50+ шт", "price": 2390}], "tag": "Коробка 12 шт", "views": "157", "isHit": false, "isNew": false, "sourcePostId": 7933, "sourceUrl": "https://t.me/WBOZON_Opt/7933", "updatedAt": "2026-09-21T07:03:04+00:00"}, {"id": "tg-7932", "sku": "WBZ-7932", "title": "Камера видеонаблюдения премиум (4G)", "subtitle": "Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустры", "category": "electronics", "categoryLabel": "Электроника", "price": 3480, "suggestedRetailPrice": 8500, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 12, "moq": 1, "stock": 120, "sizes": ["1 шт", "Коробка (12 шт)"], "images": ["./images/post_7932_1.jpg"], "description": "🔆 Камера видеонаблюдения американской качество (4G) — доставка по всей России\n⚠️Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустрый приложение, полностью на русском, подключение займёт меньше 1 минут).\n✅️Тех. ХАРАКТЕРИСТИКИ:\n🔶️ 15 МП (5+5+5 МП)\n🔶️ 3 объектива\n🔶️ Солнечная панель мощностью 8 Вт\n🔶️ Встроенный аккумулятор ёмкостью 9000 мА·ч\n🔶️ Водонепроницаемость IP66\n🔶️ H.265 + поддержка карты памяти до 256 ГБ\n🔶️ Голосовая сигнализация\n🔶️ Двусторонняя аудиосвязь\n🔶️ Обнаружение человека\n🔶️ Бесплатное приложение, быстрое подключение и простая установка\n🔶️ Push-уведомления\n🔶️ Возможность предоставить доступ нескольким пользователям\n🔶️ Полноцветное ночное видение\n🔶️ Просмотр видео в режиме реального времени\n🔶️ Локальная или облачная запись и воспроизведение видео\n📦 В коробке: 12шт.\n💰 Цена: 3480₽\n💳 Есть розница\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#7932"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "12 шт в коробке"}, {"label": "Просмотры", "value": "159"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 3480}, {"minQty": 5, "label": "5–19 шт", "price": 3270}, {"minQty": 20, "label": "20–49 шт", "price": 3100}, {"minQty": 50, "label": "50+ шт", "price": 2920}], "tag": "Коробка 12 шт", "views": "159", "isHit": false, "isNew": false, "sourcePostId": 7932, "sourceUrl": "https://t.me/WBOZON_Opt/7932", "updatedAt": "2026-09-21T07:03:04+00:00"}, {"id": "tg-7931", "sku": "WBZ-7931", "title": "Камера видеонаблюдения премиум (4G)", "subtitle": "Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустры", "category": "electronics", "categoryLabel": "Электроника", "price": 2050, "suggestedRetailPrice": 5000, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 12, "moq": 1, "stock": 120, "sizes": ["1 шт", "Коробка (12 шт)"], "images": ["./images/post_7931_1.jpg"], "description": "🔆 Камера видеонаблюдения американской качество (4G) — доставка по всей России\n⚠️Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустрый приложение, полностью на русском, подключение займёт меньше 1 минут).\n✅️Тех. ХАРАКТЕРИСТИКИ:\n🔶️ 4 МП (2+2 МП)\n🔶️ 2 объектива\n🔶️ Водонепроницаемость IP66\n🔶️ H.265 + поддержка карты памяти до 256 ГБ\n🔶️ Голосовая сигнализация\n🔶️ Двусторонняя аудиосвязь\n🔶️ Обнаружение человека\n🔶️ Бесплатное приложение, быстрое подключение и простая установка\n🔶️ Push-уведомления\n🔶️ Возможность предоставить доступ нескольким пользователям\n🔶️ Полноцветное ночное видение\n🔶️ Просмотр видео в режиме реального времени\n🔶️ Локальная или облачная запись и воспроизведение видео\n📦 В коробке: 12шт.\n💰 Цена: 2050₽\n💳 Есть розница\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#7931"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "12 шт в коробке"}, {"label": "Просмотры", "value": "153"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 2050}, {"minQty": 5, "label": "5–19 шт", "price": 1930}, {"minQty": 20, "label": "20–49 шт", "price": 1820}, {"minQty": 50, "label": "50+ шт", "price": 1720}], "tag": "Коробка 12 шт", "views": "153", "isHit": false, "isNew": false, "sourcePostId": 7931, "sourceUrl": "https://t.me/WBOZON_Opt/7931", "updatedAt": "2026-09-21T07:03:04+00:00"}, {"id": "tg-7930", "sku": "WBZ-7930", "title": "Камера видеонаблюдения премиум (4G)", "subtitle": "Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустры", "category": "electronics", "categoryLabel": "Электроника", "price": 2600, "suggestedRetailPrice": 6400, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 12, "moq": 1, "stock": 120, "sizes": ["1 шт", "Коробка (12 шт)"], "images": ["./images/post_7930_1.jpg"], "description": "🔆 Камера видеонаблюдения американской качество (4G) — доставка по всей России\n⚠️Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустрый приложение, полностью на русском, подключение займёт меньше 1 минут).\n✅️Тех. ХАРАКТЕРИСТИКИ:\n🔶️ 4 МП\n🔶️ Солнечная панель мощностью 7 Вт\n🔶️ Встроенный аккумулятор ёмкостью 7200 мА·ч\n🔶️ Водонепроницаемость IP66\n🔶️ H.265 + поддержка карты памяти до 256 ГБ\n🔶️ Голосовая сигнализация\n🔶️ Двусторонняя аудиосвязь\n🔶️ Обнаружение человека\n🔶️ Бесплатное приложение, быстрое подключение и простая установка\n🔶️ Push-уведомления\n🔶️ Возможность предоставить доступ нескольким пользователям\n🔶️ Полноцветное ночное видение\n🔶️ Просмотр видео в режиме реального времени\n🔶️ Локальная или облачная запись и воспроизведение видео\n📦 В коробке: 12шт.\n💰 Цена: 2600₽\n💳 Есть розница\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#7930"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "12 шт в коробке"}, {"label": "Просмотры", "value": "157"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 2600}, {"minQty": 5, "label": "5–19 шт", "price": 2440}, {"minQty": 20, "label": "20–49 шт", "price": 2310}, {"minQty": 50, "label": "50+ шт", "price": 2180}], "tag": "Коробка 12 шт", "views": "157", "isHit": false, "isNew": false, "sourcePostId": 7930, "sourceUrl": "https://t.me/WBOZON_Opt/7930", "updatedAt": "2026-09-21T07:03:04+00:00"}, {"id": "tg-7929", "sku": "WBZ-7929", "title": "Камера видеонаблюдения премиум (5G/Wi-Fi)", "subtitle": "Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустры", "category": "electronics", "categoryLabel": "Электроника", "price": 2650, "suggestedRetailPrice": 6500, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 12, "moq": 1, "stock": 120, "sizes": ["1 шт", "Коробка (12 шт)"], "images": ["./images/post_7929_1.jpg"], "description": "🔆 Камера видеонаблюдения американской качество (5G/Wi-Fi) — доставка по всей России\n⚠️Приложение: Vseeworld (Новый приложение, Лучшие приложение чем ICSEE, V380, Yousee, шустрый приложение, полностью на русском, подключение займёт меньше 1 минут).\n✅️Тех. ХАРАКТЕРИСТИКИ:\n🔶️15 МП (5+5+5 МП)\n🔶️3 объектива\n🔶️Водонепроницаемость IP66\n🔶️H.265 + поддержка карты памяти до 256 ГБ\n🔶️Голосовая сигнализация\n🔶️Двусторонняя аудиосвязь\n🔶️Обнаружение человека\n🔶️Бесплатное приложение, быстрое подключение и простая установка\n🔶️Push-уведомления\n🔶️Возможность предоставить доступ нескольким пользователям\n🔶️Полноцветное ночное видение\n🔶️Просмотр видео в режиме реального времени\n🔶️Локальная или облачная запись и воспроизведение видео.\n📦 В коробке: 12шт.\n💰 Цена: 2650₽\n💳 Есть розница\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#7929"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "12 шт в коробке"}, {"label": "Просмотры", "value": "168"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 2650}, {"minQty": 5, "label": "5–19 шт", "price": 2490}, {"minQty": 20, "label": "20–49 шт", "price": 2360}, {"minQty": 50, "label": "50+ шт", "price": 2230}], "tag": "Коробка 12 шт", "views": "168", "isHit": false, "isNew": false, "sourcePostId": 7929, "sourceUrl": "https://t.me/WBOZON_Opt/7929", "updatedAt": "2026-09-21T07:03:03+00:00"}, {"id": "tg-7928", "sku": "WBZ-7928", "title": "Wi-Fi роутер", "subtitle": "Доставка: по всей России.", "category": "electronics", "categoryLabel": "Электроника", "price": 1600, "suggestedRetailPrice": 3900, "marketplaceCommissionPct": 20, "logisticsCost": 220, "boxQty": 20, "moq": 1, "stock": 200, "sizes": ["1 шт", "Коробка (20 шт)"], "images": ["./images/post_7928_1.jpg"], "description": "🔆 Wi-Fi роутер оптом — доставка по всей России\n📦 В коробке: 20шт.\n💰 Цена: 1600₽\n🚚 Доставка: по всей России.\n💌 По любым вопросам звоните или пишите нам в мессенджерах. Мы работаем во всех популярных мессенджерах.\n❗️Пишите!\n❗️❗️Звоните!!\n❗️❗️❗️Приходите!!!", "specs": [{"label": "Пост в канале", "value": "#7928"}, {"label": "Категория", "value": "Электроника"}, {"label": "Фасовка", "value": "20 шт в коробке"}, {"label": "Просмотры", "value": "210"}, {"label": "Склад", "value": "ТК Южные Ворота, 20-02"}], "tiers": [{"minQty": 1, "label": "1–4 шт", "price": 1600}, {"minQty": 5, "label": "5–19 шт", "price": 1500}, {"minQty": 20, "label": "20–49 шт", "price": 1420}, {"minQty": 50, "label": "50+ шт", "price": 1340}], "tag": "Коробка 20 шт", "views": "210", "isHit": false, "isNew": false, "sourcePostId": 7928, "sourceUrl": "https://t.me/WBOZON_Opt/7928", "updatedAt": "2026-09-21T07:03:03+00:00"}]}</script>
+  <script>
+  (function(){
+    var DATA = JSON.parse(document.getElementById('catalogData').textContent);
+    var CHANNEL = DATA.channel || {};
+    var PRODUCTS = (DATA.products || []).filter(function(p){ return p && typeof p.price==='number' && p.price>0 && p.images && p.images.length; });
+    var MAP = {}; PRODUCTS.forEach(function(p){ MAP[p.id]=p; });
+    var CATS = [['all','Все'],['tech','Техника'],['home','Дом и быт'],['beauty','Красота'],['sport','Спорт и здоровье'],['auto','Авто и инструменты']];
+    var DELIVERIES = [
+      {id:'cdek',title:'СДЭК',desc:'1–4 дня до ПВЗ',cost:490,freeFrom:30000},
+      {id:'pochta',title:'Почта РФ',desc:'1 класс, вся РФ',cost:420,freeFrom:30000},
+      {id:'cargo',title:'Карго / ФФ',desc:'До фулфилмента',cost:690,freeFrom:40000},
+      {id:'pickup',title:'Самовывоз',desc:'Южные Ворота 20-02',cost:0,freeFrom:0}
+    ];
+    var LS={cart:'wbz_nyl_cart_v1',fav:'wbz_nyl_fav_v1',ord:'wbz_nyl_ord_v1',watch:'wbz_nyl_watch_v1'};
+    function load(k,fb){ try{ var r=localStorage.getItem(k); return r?JSON.parse(r):fb; }catch(e){ return fb; } }
+    function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+    var state={tab:'catalog',cat:'all',q:'',sort:'newest',cart:load(LS.cart,[]),fav:new Set(load(LS.fav,[])),watch:new Set(load(LS.watch,[])),orders:load(LS.ord,[]),cmp:new Set(),seen:new Set(),delivery:'pickup',receipt:null};
+
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if(tg){ try{ tg.ready&&tg.ready(); tg.expand&&tg.expand(); tg.disableVerticalSwipes&&tg.disableVerticalSwipes(); tg.setHeaderColor&&tg.setHeaderColor('#F5F9FF'); tg.setBackgroundColor&&tg.setBackgroundColor('#F5F9FF'); }catch(e){} }
+    function haptic(k){ var h=tg&&tg.HapticFeedback; if(!h) return; try{ if(k==='sel')h.selectionChanged&&h.selectionChanged(); else if(k==='ok'||k==='warn')h.notificationOccurred&&h.notificationOccurred(k==='ok'?'success':'warning'); else h.impactOccurred&&h.impactOccurred(k||'light'); }catch(e){} }
+    function openTg(url){ if(tg&&tg.openTelegramLink&&url.indexOf('https://t.me/')===0){ try{ tg.openTelegramLink(url); return; }catch(e){} } var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; a.click(); }
+    function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function rub(n){ return Math.round(Number(n)||0).toLocaleString('ru-RU') + ' ₽'; }
+    function tierPrice(tiers,qty){ if(!tiers||!tiers.length) return 0; var best=tiers[0].price; for(var i=0;i<tiers.length;i++) if(qty>=tiers[i].minQty) best=tiers[i].price; return best; }
+    function calcMargin(cost,retail,commPct,logi,qty){ var net=retail-retail*(commPct/100)-retail*0.06-logi-cost; return {net:net,totalProfit:net*qty,totalBuy:cost*qty,roi:cost>0?(net/cost)*100:0}; }
+    function copyText(txt){ if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(function(){return true;}).catch(function(){return false;}); var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); var ok=false; try{ok=document.execCommand('copy');}catch(e){} document.body.removeChild(ta); return Promise.resolve(ok); }
+    var tt=null; function showToast(m){ var el=document.getElementById('toast'); el.textContent=m; el.classList.remove('hidden'); clearTimeout(tt); tt=setTimeout(function(){el.classList.add('hidden');},2200); }
+
+    (function(){
+      var s=[[2,6,11,-1,22,.9,0],[6,14,18,-7,-26,.85,1],[10,5,13,-4,18,.88,0],[14,8,15,-9,-20,.85,0],[19,5,12,-2,24,.9,0],[23,16,21,-12,28,.8,1],[28,6,14,-6,-18,.88,0],[32,4.5,10,-3,15,.8,0],[37,7,16,-11,-25,.9,0],[41,13,19,-5,20,.82,1],[46,5,12.5,-8,-16,.86,0],[50,7,15.5,-1,24,.9,0],[54,15,22,-14,-22,.78,1],[59,5,11.5,-6.5,19,.86,0],[63,8,17,-3.5,-24,.84,0],[68,5,13.5,-10,17,.88,0],[72,14,20,-4.5,-26,.82,1],[77,6,12,-8.5,22,.9,0],[81,7,16.5,-2.5,-19,.85,0],[85,5,11,-7.5,16,.88,0],[89,16,23,-13,-24,.8,1],[93,6,14.5,-5.5,20,.88,0],[97,5,12.5,-9.5,-15,.86,0],[26,6,16,-1.5,-20,.84,0],[44,6,13,-12.5,22,.88,0],[65,5.5,15,-0.5,-18,.86,0],[83,6,14,-6,20,.84,0]];
+      document.getElementById('snowLayer').innerHTML = s.map(function(f){
+        var st='left:'+f[0]+'%;width:'+f[1]+'px;height:'+f[1]+'px;animation-duration:'+f[2]+'s;animation-delay:'+f[3]+'s;--dx:'+f[4]+'px;--op:'+f[5];
+        return f[6]?'<svg class="flake flake-svg" style="'+st+'" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>':'<span class="flake flake-dot" style="'+st+'"></span>';
+      }).join('');
+      document.addEventListener('visibilitychange',function(){document.body.classList.toggle('paused',document.hidden);});
+      var cols=['#F5B82E','#D93036','#3D9CE6','#FFCB57'], b='';
+      for(var i=0;i<19;i++){ var x=30+i*64,y=i%2?16:11,c=cols[i%4],d=((i*0.37)%2).toFixed(2); b+='<g class="bulb" style="animation-delay:'+d+'s"><circle cx="'+x+'" cy="'+y+'" r="7.5" fill="'+c+'" opacity="0.28"/><circle cx="'+x+'" cy="'+y+'" r="3.4" fill="'+c+'"/></g>'; }
+      document.getElementById('garland').innerHTML='<svg viewBox="0 0 1200 26" preserveAspectRatio="none" fill="none"><path d="M0 3 Q65 18 130 3 Q195 18 260 3 Q325 18 390 3 Q455 18 520 3 Q585 18 650 3 Q715 18 780 3 Q845 18 910 3 Q975 18 1040 3 Q1105 18 1200 3" stroke="#C98F1E" stroke-opacity="0.55" stroke-width="1.4"/>'+b+'</svg>';
+    })();
+
+    function driftSvg(){ return '<svg class="drift-svg" viewBox="0 0 1200 32" preserveAspectRatio="none"><path d="M0 32V18C65 4 140 24 220 14C300 4 365 20 450 12C535 4 615 24 705 13C795 2 870 22 965 12C1050 3 1130 18 1200 10V32H0Z" fill="#FFFFFF"/></svg>'; }
+    function cdText(){
+      var diff=new Date('2027-01-01T00:00:00').getTime()-Date.now();
+      if(diff<=0) return 'С Новым 2027 годом!';
+      var p=function(n){return String(n).padStart(2,'0');};
+      return 'До Нового года: '+Math.floor(diff/86400000)+' дн · '+p(Math.floor((diff/3600000)%24))+':'+p(Math.floor((diff/60000)%60))+':'+p(Math.floor((diff/1000)%60));
+    }
+    setInterval(function(){ var el=document.getElementById('nyCountdown'); if(el) el.textContent=cdText(); },1000);
+
+    if(CHANNEL.avatarUrl) document.getElementById('hdrAvatar').src=CHANNEL.avatarUrl;
+    if(CHANNEL.title) document.getElementById('hdrTitle').textContent=CHANNEL.title;
+    document.getElementById('tgChannelBtn').textContent='@'+(CHANNEL.username||'WBOZON_Opt');
+    document.getElementById('tgChannelBtn').onclick=function(){ openTg(CHANNEL.url||'https://t.me/WBOZON_Opt'); };
+    document.getElementById('logoBtn').onclick=function(){ state.tab='catalog'; render(); window.scrollTo({top:0,behavior:'smooth'}); };
+    document.getElementById('deskCartBtn').onclick=function(){ state.tab='cart'; render(); };
+
+    var splash=document.getElementById('splash');
+    function hideSplash(){ splash.classList.add('fade'); setTimeout(function(){ splash.style.display='none'; },380); }
+    splash.onclick=hideSplash; setTimeout(hideSplash,950);
+
+    function cartCount(){ return state.cart.reduce(function(a,i){return a+i.qty;},0); }
+    function renderNav(){
+      var cc=cartCount();
+      document.getElementById('deskCartCnt').textContent=cc?'('+cc+')':'';
+      document.getElementById('deskNav').innerHTML=[['catalog','Каталог'],['favorites','Избранное'+(state.fav.size?' ('+state.fav.size+')':'')],['orders','Заявки'+(state.orders.length?' ('+state.orders.length+')':'')]].map(function(t){ return '<button type="button" data-tab="'+t[0]+'" class="'+(state.tab===t[0]?'active':'')+'">'+t[1]+'</button>'; }).join('');
+      document.querySelectorAll('#deskNav button').forEach(function(b){ b.onclick=function(){ state.tab=b.dataset.tab; render(); window.scrollTo({top:0}); }; });
+      var tabs=[['catalog','Каталог','⊞',0],['favorites','Избранное','♥',state.fav.size],['cart','Корзина','🛍',cc],['orders','Заказы','▤',state.orders.length]];
+      var idx=Math.max(0,tabs.findIndex(function(t){return t[0]===state.tab;}));
+      document.getElementById('bnav').innerHTML='<div class="bnav-ind" style="transform:translate3d('+(idx*100)+'%,0,0)"><i></i></div>'+tabs.map(function(t){
+        return '<button type="button" data-tab="'+t[0]+'" class="bnav-btn '+(state.tab===t[0]?'active':'')+'"><span class="bnav-ic">'+t[2]+(t[3]>0?'<span class="bnav-cnt num">'+(t[3]>99?'99':t[3])+'</span>':'')+'</span><span>'+t[1]+'</span></button>';
+      }).join('');
+      document.querySelectorAll('#bnav button').forEach(function(b){ b.onclick=function(){ haptic('sel'); state.tab=b.dataset.tab; render(); window.scrollTo({top:0}); }; });
+      var cf=document.getElementById('cmpFloat');
+      if(state.cmp.size>0&&state.tab==='catalog'){ cf.classList.remove('hidden'); cf.textContent='⇄ Сравнить ('+state.cmp.size+')'; cf.onclick=openCompare; } else cf.classList.add('hidden');
+    }
+
+    function filtered(){
+      var q=state.q.trim().toLowerCase();
+      var list=PRODUCTS.filter(function(p){
+        if(state.cat!=='all'&&p.category!==state.cat) return false;
+        if(!q) return true;
+        return (p.title+' '+(p.subtitle||'')+' '+(p.description||'')+' '+(p.categoryLabel||'')).toLowerCase().indexOf(q)>=0;
+      }).slice();
+      if(state.sort==='price_asc') list.sort(function(a,b){return a.price-b.price;});
+      else if(state.sort==='price_desc') list.sort(function(a,b){return b.price-a.price;});
+      else list.sort(function(a,b){return (b.sourcePostId||0)-(a.sourcePostId||0);});
+      return list;
+    }
+
+    function cardHtml(p,idx){
+      var m=calcMargin(p.price,p.suggestedRetailPrice||Math.round(p.price*2.2),p.marketplaceCommissionPct||22,p.logisticsCost||140,1);
+      var fav=state.fav.has(p.id), cmp=state.cmp.has(p.id), best=(p.tiers&&p.tiers.length)?p.tiers[p.tiers.length-1].price:p.price;
+      return '<article class="pcard" data-open="'+esc(p.id)+'" style="animation-delay:'+Math.min(idx*30,220)+'ms">'+
+        '<div class="pimg"><img src="'+esc(p.images[0])+'" alt="'+esc(p.title)+'" loading="'+(idx<4?'eager':'lazy')+'" decoding="async"/>'+
+        '<div class="pacts"><button type="button" class="pact '+(fav?'fav':'')+'" data-fav="'+esc(p.id)+'">'+(fav?'♥':'♡')+'</button><button type="button" class="pact '+(cmp?'cmp':'')+'" data-cmp="'+esc(p.id)+'">⇄</button></div>'+
+        '<div class="pbadges">'+(p.images.length>1?'<span class="pbadge num">▣ '+p.images.length+'</span>':'<span></span>')+(p.boxQty?'<span class="pbadge light num">'+p.boxQty+' шт/кор</span>':'')+'</div></div>'+
+        '<div class="pbody"><div class="pmeta">'+esc(p.categoryLabel||'')+' · <span class="mono">#'+(p.sourcePostId||'')+'</span></div>'+
+        '<h3 class="ptitle">'+esc(p.title)+'</h3><p class="pmargin num">Маржа WB/Ozon ~'+rub(Math.max(0,m.net))+'</p>'+
+        '<div class="pfoot"><div><div class="pprice num">'+rub(p.price)+'</div>'+(p.oldPrice?'<div class="pold num">'+rub(p.oldPrice)+'</div>':'<div class="ptier num">от '+rub(best)+' оптом</div>')+'</div>'+
+        '<button type="button" class="add-btn" data-add="'+esc(p.id)+'">+</button></div></div></article>';
+    }
+
+    function bindCards(root){
+      root.querySelectorAll('[data-open]').forEach(function(el){ el.onclick=function(){ haptic('light'); openProduct(el.dataset.open); }; });
+      root.querySelectorAll('[data-fav]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); haptic('sel'); var id=el.dataset.fav; if(state.fav.has(id))state.fav.delete(id); else{state.fav.add(id);showToast('Сохранено в избранное');} save(LS.fav,Array.from(state.fav)); render(); }; });
+      root.querySelectorAll('[data-cmp]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); haptic('sel'); var id=el.dataset.cmp; if(state.cmp.has(id))state.cmp.delete(id); else if(state.cmp.size>=3){showToast('Максимум 3 позиции');return;} else{state.cmp.add(id);showToast('Добавлено к сравнению');} render(); }; });
+      root.querySelectorAll('[data-add]').forEach(function(el){ el.onclick=function(e){ e.stopPropagation(); haptic('medium'); var p=MAP[el.dataset.add]; if(!p)return; addToCart(p,(p.sizes&&p.sizes[0])||'1 шт',1); el.textContent='✓'; el.classList.add('ok'); setTimeout(function(){el.textContent='+';el.classList.remove('ok');},900); }; });
+    }
+
+    function addToCart(p,size,qty){
+      var f=state.cart.find(function(i){return i.productId===p.id&&i.size===size;});
+      if(f) f.qty+=qty; else state.cart.push({productId:p.id,size:size,qty:qty});
+      save(LS.cart,state.cart); renderNav(); showToast('Добавлено: '+p.title);
+    }
+
+    function renderCatalog(main){
+      var hero=PRODUCTS.find(function(p){return p.images.length>=3;})||PRODUCTS[0];
+      var stories=PRODUCTS.slice(0,6), list=filtered();
+      var sortLbl=state.sort==='newest'?'Свежие':(state.sort==='price_asc'?'Дешевле':'Дороже');
+      var catLbl=(CATS.find(function(c){return c[0]===state.cat;})||CATS[0])[1];
+      var h='';
+      if(stories.length){ h+='<div class="stories hide-sb">'+stories.map(function(p,i){ return '<button type="button" class="story-btn" data-story="'+i+'"><div class="story-ring '+(state.seen.has(p.id)?'seen':'')+'"><div class="story-pic"><img src="'+esc(p.images[0])+'" alt="'+esc(p.title)+'"/></div></div><span class="story-lbl">'+esc(p.title.length>18?p.title.slice(0,16).trim()+'…':p.title)+'</span></button>'; }).join('')+'</div>'; }
+      if(hero){
+        h+='<section class="hero" id="heroCard"><div class="hero-media"><img src="'+esc(hero.images[0])+'" alt="'+esc(hero.title)+'"/><div class="hero-scrim"></div>'+
+          '<div class="hero-body"><div class="hero-top"><span>❄ Новогодний сезон · @'+esc(CHANNEL.username||'WBOZON_Opt')+'</span><span class="mono num" id="nyCountdown">'+cdText()+'</span></div>'+
+          '<div><h1 class="display hero-title">'+esc(hero.title)+'</h1><p class="hero-sub">'+esc(hero.subtitle||'')+'</p><span class="hero-cta">▣ Открыть все фото</span></div></div>'+
+          '<div class="hero-drift">'+driftSvg()+'</div></div></section>';
+      }
+      h+='<section class="controls"><div class="search-row"><div class="search-wrap"><span class="search-ic">⌕</span><input id="qInput" type="search" value="'+esc(state.q)+'" placeholder="Поиск по товарам @WBOZON_Opt" />'+(state.q?'<button type="button" class="search-clr" id="qClr">✕</button>':'')+'</div>'+
+        '<button type="button" class="sort-btn" id="sortBtn"><span style="color:var(--red)">⇅</span><span>'+sortLbl+'</span></button></div>'+
+        '<div class="cats hide-sb">'+CATS.map(function(c){ return '<button type="button" data-cat="'+c[0]+'" class="cat-btn '+(state.cat===c[0]?'active':'')+'">'+c[1]+'</button>'; }).join('')+'</div></section>';
+      h+='<section><div class="sec-head"><h2 class="display sec-title">'+(state.cat==='all'?'Лента товаров':catLbl)+'</h2><span class="sec-count num">'+list.length+' поз.</span></div>';
+      h+=list.length?'<div class="grid">'+list.map(cardHtml).join('')+'</div>':'<div class="empty"><div class="empty-ic">❄</div><h3 class="display" style="margin:0;font-size:26px">Ничего не найдено</h3><button type="button" class="btn-primary" id="resetF">Показать все товары</button></div>';
+      h+='</section>';
+      h+='<footer class="footer-wrap"><div class="footer-drift">'+driftSvg()+'</div><div class="footer"><div><h3 class="display" style="margin:0;font-size:24px">'+esc(CHANNEL.title||'WBOZON_Opt')+'</h3><p style="margin:4px 0 0;font-size:12px;color:var(--ink2)">📍 '+esc(CHANNEL.address||'МКАД, 19-й км, ТК Южные Ворота, Линия 20, павильон 02')+'</p></div><div class="mgrs">'+(CHANNEL.managers||[]).map(function(m){ return '<button type="button" class="mgr-btn" data-mgr="'+esc(m.username)+'">☎ '+esc(m.name)+' · @'+esc(m.username)+'</button>'; }).join('')+'</div></div></footer>';
+      main.innerHTML=h; bindCards(main);
+      var hc=document.getElementById('heroCard'); if(hc) hc.onclick=function(){haptic('light');openProduct(hero.id);};
+      main.querySelectorAll('[data-story]').forEach(function(b){ b.onclick=function(){openStory(Number(b.dataset.story),stories);}; });
+      var qi=document.getElementById('qInput'); if(qi) qi.oninput=function(e){ state.q=e.target.value; var pos=qi.selectionStart; renderCatalog(main); var nqi=document.getElementById('qInput'); if(nqi){nqi.focus();try{nqi.setSelectionRange(pos,pos);}catch(er){}} };
+      var qc=document.getElementById('qClr'); if(qc) qc.onclick=function(){state.q='';render();};
+      document.getElementById('sortBtn').onclick=function(){ var seq=['newest','price_asc','price_desc']; state.sort=seq[(seq.indexOf(state.sort)+1)%seq.length]; render(); };
+      main.querySelectorAll('[data-cat]').forEach(function(b){ b.onclick=function(){haptic('sel');state.cat=b.dataset.cat;render();}; });
+      var rf=document.getElementById('resetF'); if(rf) rf.onclick=function(){state.q='';state.cat='all';render();};
+      main.querySelectorAll('[data-mgr]').forEach(function(b){ b.onclick=function(){openTg('https://t.me/'+b.dataset.mgr);}; });
+    }
+
+    function renderFavorites(main){
+      var saved=PRODUCTS.filter(function(p){return state.fav.has(p.id)||state.watch.has(p.id);});
+      if(!saved.length){ main.innerHTML='<div class="empty"><div class="empty-ic">♥</div><h2 class="display" style="margin:0;font-size:30px">Избранное пусто</h2><button type="button" class="btn-primary" id="goCat">Открыть каталог →</button></div>'; document.getElementById('goCat').onclick=function(){state.tab='catalog';render();}; return; }
+      main.innerHTML='<div class="sec-head"><h2 class="display sec-title">Избранное</h2><span class="sec-count num">'+saved.length+' поз.</span></div><div class="grid">'+saved.map(cardHtml).join('')+'</div>';
+      bindCards(main);
+    }
+
+    function renderCart(main){
+      var mgr=(CHANNEL.managers&&CHANNEL.managers[0]&&CHANNEL.managers[0].username)||'imam_Akimbekov';
+      if(state.receipt){
+        var r=state.receipt;
+        var txt='Заказ '+r.id+' — WBOZON_Opt\n'+r.items.map(function(i){return i.title+' ['+i.size+'] × '+i.qty+' — '+rub(i.lineTotal);}).join('\n')+'\nДоставка: '+r.deliveryLabel+'\nИтого: '+rub(r.total)+'\nКлиент: '+r.customer.name+', '+r.customer.phone+', '+r.customer.city;
+        main.innerHTML='<div class="form-card" style="max-width:560px;margin:18px auto;text-align:center"><div class="empty-ic" style="margin:0 auto;color:var(--red)">✓</div><div class="mono" style="font-size:12px;color:var(--gold)">'+esc(r.id)+'</div><h2 class="display" style="margin:0;font-size:32px">Заказ оформлен</h2><div style="background:var(--bg);border-radius:14px;padding:14px;text-align:left;font-size:12px;display:flex;flex-direction:column;gap:8px">'+r.items.map(function(i){return '<div style="display:flex;justify-content:space-between;gap:10px"><span>'+esc(i.title)+' · '+esc(i.size)+' × '+i.qty+'</span><strong class="num">'+rub(i.lineTotal)+'</strong></div>';}).join('')+'<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:14px"><strong>Итого</strong><strong class="num">'+rub(r.total)+'</strong></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="btn-sec" id="copyRc">Скопировать чек</button><button type="button" class="btn-primary" id="sendRc">Написать @'+esc(mgr)+'</button></div><button type="button" id="backCat" style="font-size:12px;color:var(--ink3)">Вернуться в каталог</button></div>';
+        document.getElementById('copyRc').onclick=function(){copyText(txt).then(function(ok){if(ok)showToast('Чек скопирован');});};
+        document.getElementById('sendRc').onclick=function(){openTg('https://t.me/'+mgr+'?text='+encodeURIComponent(txt));};
+        document.getElementById('backCat').onclick=function(){state.receipt=null;state.tab='catalog';render();};
+        return;
+      }
+      var qbp={}; state.cart.forEach(function(i){var p=MAP[i.productId];if(!p)return;var mult=/коробк/i.test(i.size)&&p.boxQty?p.boxQty:1;qbp[i.productId]=(qbp[i.productId]||0)+i.qty*mult;});
+      var baseSub=0,discSub=0,tot=0;
+      var lines=state.cart.map(function(i){var p=MAP[i.productId];if(!p)return null;var mult=/коробк/i.test(i.size)&&p.boxQty?p.boxQty:1;var u=i.qty*mult;var up=tierPrice(p.tiers,qbp[i.productId]||u)||p.price;baseSub+=p.price*u;discSub+=up*u;tot+=u;return {item:i,p:p,u:u,up:up,lt:up*u};}).filter(Boolean);
+      if(!lines.length){ main.innerHTML='<div class="empty"><div class="empty-ic">🛍</div><h2 class="display" style="margin:0;font-size:30px">Корзина пуста</h2><button type="button" class="btn-primary" id="goCat">Перейти в каталог →</button></div>'; document.getElementById('goCat').onclick=function(){state.tab='catalog';render();}; return; }
+      var dm=DELIVERIES.find(function(d){return d.id===state.delivery;})||DELIVERIES[0];
+      var dCost=dm.freeFrom>0&&discSub>=dm.freeFrom?0:dm.cost, grand=discSub+dCost, vol=Math.max(0,baseSub-discSub);
+      main.innerHTML='<div class="cart-grid"><div style="display:flex;flex-direction:column;gap:12px"><div class="sec-head" style="margin:0"><h2 class="display sec-title">Корзина</h2><span class="sec-count num">'+tot+' шт</span></div>'+
+        lines.map(function(l,idx){ return '<div class="cline"><img src="'+esc(l.p.images[0])+'" alt=""/><div style="flex:1;min-width:0;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><strong style="font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(l.p.title)+'</strong><span class="num" style="font-size:12px;color:var(--ink3)">'+esc(l.item.size)+' · '+l.u+' шт · '+rub(l.up)+'/ед</span></div><button type="button" data-del="'+idx+'" style="width:32px;height:32px;color:var(--ink3)">✕</button></div><div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center"><div class="stepper"><button type="button" data-dec="'+idx+'">−</button><span class="num">'+l.item.qty+'</span><button type="button" data-inc="'+idx+'">+</button></div><strong class="num" style="font-size:14px">'+rub(l.lt)+'</strong></div></div></div>'; }).join('')+'</div>'+
+        '<form class="form-card" id="orderForm"><h3 class="display" style="margin:0;font-size:26px">Оформление</h3><div class="delivs">'+DELIVERIES.map(function(d){return '<button type="button" class="deliv '+(state.delivery===d.id?'active':'')+'" data-deliv="'+d.id+'"><strong style="display:block;font-size:12px">'+d.title+'</strong><small style="opacity:.8;font-size:11px">'+d.desc+'</small></button>';}).join('')+'</div>'+
+        '<input class="field" name="name" required placeholder="Ваше имя" /><input class="field" name="phone" type="tel" required placeholder="Телефон (+7 999 000-00-00)" /><input class="field" name="city" placeholder="Город" value="Москва" />'+
+        '<div style="border-top:1px solid var(--line);padding-top:12px;font-size:13px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;color:var(--ink2)"><span>Товары</span><span class="num">'+rub(baseSub)+'</span></div>'+(vol>0?'<div style="display:flex;justify-content:space-between;color:var(--frost)"><span>Оптовая скидка</span><span class="num">−'+rub(vol)+'</span></div>':'')+'<div style="display:flex;justify-content:space-between;color:var(--ink2)"><span>Доставка</span><span class="num">'+(dCost===0?'Бесплатно':rub(dCost))+'</span></div><div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700"><span>Итого</span><span class="num">'+rub(grand)+'</span></div></div>'+
+        '<button type="submit" class="btn-primary" style="width:100%">Подтвердить заказ · '+rub(grand)+'</button></form></div>';
+      main.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){state.cart.splice(Number(b.dataset.del),1);save(LS.cart,state.cart);render();};});
+      main.querySelectorAll('[data-dec]').forEach(function(b){b.onclick=function(){var it=state.cart[Number(b.dataset.dec)];it.qty--;if(it.qty<=0)state.cart.splice(Number(b.dataset.dec),1);save(LS.cart,state.cart);render();};});
+      main.querySelectorAll('[data-inc]').forEach(function(b){b.onclick=function(){state.cart[Number(b.dataset.inc)].qty++;save(LS.cart,state.cart);render();};});
+      main.querySelectorAll('[data-deliv]').forEach(function(b){b.onclick=function(){state.delivery=b.dataset.deliv;render();};});
+      document.getElementById('orderForm').onsubmit=function(e){
+        e.preventDefault(); var fd=new FormData(e.target); var nm=String(fd.get('name')||'').trim(), ph=String(fd.get('phone')||'').trim();
+        if(nm.length<2||ph.length<7){showToast('Укажите имя и телефон');return;}
+        var order={id:'WBZ-'+Math.floor(10000+Math.random()*90000),createdAt:new Date().toISOString(),items:lines.map(function(l){return {productId:l.p.id,title:l.p.title,size:l.item.size,qty:l.item.qty,lineTotal:l.lt};}),deliveryLabel:dm.title,deliveryCost:dCost,total:grand,customer:{name:nm,phone:ph,city:String(fd.get('city')||'Москва')}};
+        state.orders.unshift(order); save(LS.ord,state.orders); state.cart=[]; save(LS.cart,state.cart); state.receipt=order; haptic('ok'); render();
+      };
+    }
+
+    function renderOrders(main){
+      if(!state.orders.length){ main.innerHTML='<div class="empty"><div class="empty-ic">▤</div><h2 class="display" style="margin:0;font-size:30px">История заказов</h2><button type="button" class="btn-primary" id="goCat">Выбрать товары →</button></div>'; document.getElementById('goCat').onclick=function(){state.tab='catalog';render();}; return; }
+      main.innerHTML='<div class="sec-head"><h2 class="display sec-title">Мои заказы</h2><span class="sec-count num">'+state.orders.length+' шт</span></div><div class="ord-grid">'+state.orders.map(function(o,idx){
+        return '<article class="ord-card"><div style="display:flex;justify-content:space-between"><div><div class="mono" style="font-size:12px;color:var(--gold)">'+esc(o.id)+'</div><div style="font-size:12px;color:var(--ink3)">'+esc(o.deliveryLabel)+'</div></div><strong class="num" style="font-size:16px">'+rub(o.total)+'</strong></div><button type="button" class="btn-primary" style="height:40px;font-size:12px" data-reord="'+idx+'">↻ Повторить</button></article>';
+      }).join('')+'</div>';
+      main.querySelectorAll('[data-reord]').forEach(function(b){b.onclick=function(){var o=state.orders[Number(b.dataset.reord)];state.cart=o.items.map(function(i){return {productId:i.productId,size:i.size,qty:i.qty};});save(LS.cart,state.cart);state.tab='cart';render();};});
+    }
+
+    function openProduct(id){
+      var p=MAP[id]; if(!p) return;
+      var root=document.getElementById('modalRoot'), idx=0, mode='unit', qty=1;
+      var retail=p.suggestedRetailPrice||Math.round(p.price*2.2), comm=p.marketplaceCommissionPct||22;
+      var ov=document.body.style.overflow; document.body.style.overflow='hidden';
+      function close(){document.body.style.overflow=ov;root.innerHTML='';}
+      function paint(){
+        var mult=(mode==='box'&&p.boxQty)?p.boxQty:1, units=qty*mult, up=tierPrice(p.tiers,units)||p.price, total=up*units;
+        var m=calcMargin(up,retail,comm,p.logisticsCost||140,units);
+        var msg=encodeURIComponent('Здравствуйте! Хочу заказать:\n'+p.title+' — '+rub(up)+'/шт\nКол-во: '+units+' шт ('+rub(total)+')\nПост: '+(p.sourceUrl||''));
+        root.innerHTML='<div class="backdrop" id="pb"><div class="sheet" id="ps"><div class="sheet-hdr"><span style="font-size:12px;color:var(--ink3)">'+esc(p.categoryLabel||'')+' · #'+(p.sourcePostId||'')+'</span><button type="button" class="pact" id="pc">✕</button></div>'+
+          '<div class="sheet-scroll"><div class="sheet-grid"><div><div class="gallery-main"><img src="'+esc(p.images[idx]||p.images[0])+'" alt="'+esc(p.title)+'"/>'+(p.images.length>1?'<button type="button" class="g-nav g-prev" id="gp">‹</button><button type="button" class="g-nav g-next" id="gn">›</button>':'')+'</div>'+(p.images.length>1?'<div class="thumbs hide-sb">'+p.images.map(function(im,i){return '<button type="button" class="thumb '+(i===idx?'active':'')+'" data-th="'+i+'"><img src="'+esc(im)+'" alt=""/></button>';}).join('')+'</div>':'')+'</div>'+
+          '<div class="pdp-info"><div><h2 class="display" style="margin:0;font-size:30px;line-height:1.1">'+esc(p.title)+'</h2><p style="margin:6px 0 0;font-size:13px;color:var(--ink2)">'+esc(p.subtitle||'')+'</p><div style="margin-top:12px;display:flex;align-items:baseline;gap:12px"><strong class="num" style="font-size:28px">'+rub(up)+'</strong>'+(p.boxQty?'<span class="num" style="margin-left:auto;font-size:12px;font-weight:600;color:var(--frost)">'+p.boxQty+' шт/кор</span>':'')+'</div></div>'+
+          (p.tiers&&p.tiers.length?'<div class="tiers">'+p.tiers.map(function(t,i){var nxt=p.tiers[i+1];return '<button type="button" class="tier '+(units>=t.minQty&&(!nxt||units<nxt.minQty)?'active':'')+'" data-tier="'+t.minQty+'"><small>'+esc(t.label)+'</small><strong class="num">'+rub(t.price)+'</strong></button>';}).join('')+'</div>':'')+
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+(CHANNEL.managers||[]).slice(0,2).map(function(mg){return '<button type="button" class="btn-sec" style="height:42px;color:var(--red)" data-pm="'+esc(mg.username)+'">➤ '+esc(mg.name)+'</button>';}).join('')+'</div>'+
+          '<div class="box-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:12px">Объём</strong>'+(p.boxQty?'<div class="seg"><button type="button" class="'+(mode==='unit'?'active':'')+'" id="mu">Поштучно</button><button type="button" class="'+(mode==='box'?'active':'')+'" id="mb">Коробка</button></div>':'')+'</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="num" style="font-size:12px;color:var(--ink2)">Итого: <strong>'+units+' шт</strong></span><div class="stepper"><button type="button" id="qd">−</button><span class="num">'+qty+'</span><button type="button" id="qi">+</button></div></div></div>'+
+          '<div class="box-card"><div style="display:flex;justify-content:space-between"><strong style="font-size:13px">Калькулятор маржи WB/Ozon</strong><span class="mono" style="font-size:12px;color:var(--frost);font-weight:700">ROI '+Math.round(m.roi)+'%</span></div><label style="font-size:12px;color:var(--ink2)"><div style="display:flex;justify-content:space-between"><span>Розница</span><strong class="num">'+rub(retail)+'</strong></div><input type="range" id="rr" min="'+Math.max(400,Math.round(p.price*1.25))+'" max="'+Math.max(5000,Math.round(p.price*4.5))+'" step="50" value="'+retail+'"/></label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:8px"><div><small style="color:var(--ink3);font-size:11px">Вложения</small><div class="num" style="font-weight:600;font-size:13px">'+rub(m.totalBuy)+'</div></div><div><small style="color:var(--ink3);font-size:11px">С единицы</small><div class="num" style="font-weight:600;font-size:13px;color:var(--frost)">'+rub(m.net)+'</div></div><div><small style="color:var(--ink3);font-size:11px">Прибыль</small><div class="num" style="font-weight:700;font-size:13px;color:var(--gold)">'+rub(m.totalProfit)+'</div></div></div></div>'+
+          '<div style="font-size:13px;line-height:1.6;white-space:pre-line;color:var(--ink2)">'+esc(p.description||'')+'</div></div></div></div>'+
+          '<div class="sheet-foot"><div><div class="num" style="font-size:11px;color:var(--ink3)">'+units+' шт</div><strong class="num" style="font-size:18px">'+rub(total)+'</strong></div><button type="button" class="btn-primary" id="pa" style="margin-left:auto;min-width:160px">В корзину</button></div></div></div>';
+        document.getElementById('pb').onclick=close; document.getElementById('ps').onclick=function(e){e.stopPropagation();}; document.getElementById('pc').onclick=close;
+        var gp=document.getElementById('gp'), gn=document.getElementById('gn');
+        if(gp) gp.onclick=function(){idx=(idx-1+p.images.length)%p.images.length;paint();};
+        if(gn) gn.onclick=function(){idx=(idx+1)%p.images.length;paint();};
+        root.querySelectorAll('[data-th]').forEach(function(b){b.onclick=function(){idx=Number(b.dataset.th);paint();};});
+        root.querySelectorAll('[data-tier]').forEach(function(b){b.onclick=function(){mode='unit';qty=Number(b.dataset.tier);paint();};});
+        root.querySelectorAll('[data-pm]').forEach(function(b){b.onclick=function(){openTg('https://t.me/'+b.dataset.pm+'?text='+msg);};});
+        var mu=document.getElementById('mu'), mb=document.getElementById('mb'); if(mu)mu.onclick=function(){mode='unit';qty=1;paint();}; if(mb)mb.onclick=function(){mode='box';qty=1;paint();};
+        document.getElementById('qd').onclick=function(){qty=Math.max(1,qty-1);paint();};
+        document.getElementById('qi').onclick=function(){qty=Math.min(200,qty+1);paint();};
+        document.getElementById('rr').oninput=function(e){retail=Number(e.target.value);paint();};
+        document.getElementById('pa').onclick=function(){addToCart(p,(mode==='box'&&p.boxQty)?('Коробка ('+p.boxQty+' шт)'):'1 шт',qty);haptic('ok');close();};
+      }
+      paint();
+    }
+
+    function openCompare(){
+      var items=PRODUCTS.filter(function(p){return state.cmp.has(p.id);});
+      var root=document.getElementById('modalRoot'), ov=document.body.style.overflow; document.body.style.overflow='hidden';
+      function close(){document.body.style.overflow=ov;root.innerHTML='';}
+      root.innerHTML='<div class="backdrop" id="cb"><div class="sheet" id="cs" style="max-width:760px"><div class="sheet-hdr"><h2 class="display" style="margin:0;font-size:24px">Сравнение позиций</h2><button type="button" class="pact" id="cc">✕</button></div><div class="sheet-scroll" style="padding:18px;overflow-x:auto"><table class="cmp-tbl"><thead><tr><th>Параметр</th>'+items.map(function(p){return '<th><img src="'+esc(p.images[0])+'" style="width:120px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:6px"/><div>'+esc(p.title)+'</div></th>';}).join('')+'</tr></thead><tbody><tr><td>Цена опт</td>'+items.map(function(p){return '<td class="num"><strong>'+rub(p.price)+'</strong></td>';}).join('')+'</tr><tr><td>Маржа WB/Ozon</td>'+items.map(function(p){var m=calcMargin(p.price,p.suggestedRetailPrice||Math.round(p.price*2.2),p.marketplaceCommissionPct||22,p.logisticsCost||140,1);return '<td class="num" style="color:var(--frost);font-weight:700">~'+rub(m.net)+' ('+Math.round(m.roi)+'%)</td>';}).join('')+'</tr></tbody></table></div></div></div>';
+      document.getElementById('cb').onclick=close; document.getElementById('cs').onclick=function(e){e.stopPropagation();}; document.getElementById('cc').onclick=close;
+    }
+
+    function openStory(startIdx,stories){
+      var idx=startIdx, timer=null, root=document.getElementById('modalRoot');
+      function close(){clearTimeout(timer);root.innerHTML='';render();}
+      function paint(){
+        clearTimeout(timer); var p=stories[idx]; state.seen.add(p.id);
+        root.innerHTML='<div class="story-modal"><div class="story-box"><img src="'+esc(p.images[0])+'" alt=""/><div class="story-scrim"></div><div class="story-top"><div class="story-bars">'+stories.map(function(s,i){return '<div class="story-bar"><i class="'+(i<idx?'done':(i===idx?'run':'todo'))+'"></i></div>';}).join('')+'</div><div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:12px"><span>'+esc(p.categoryLabel||'')+'</span><button type="button" id="sc" style="width:40px;height:40px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;font-size:18px">✕</button></div></div><button type="button" id="sp" style="position:absolute;top:80px;bottom:140px;left:0;width:33%;z-index:2"></button><button type="button" id="sn" style="position:absolute;top:80px;bottom:140px;right:0;width:67%;z-index:2"></button><div class="story-bot"><h2 class="display" style="margin:0;font-size:30px">'+esc(p.title)+'</h2><button type="button" id="so" style="margin-top:16px;width:100%;height:48px;border-radius:16px;background:#fff;color:var(--red);font-size:14px;font-weight:700">Открыть товар ↗</button></div></div></div>';
+        document.getElementById('sc').onclick=close; document.getElementById('sp').onclick=function(){idx=Math.max(0,idx-1);paint();}; document.getElementById('sn').onclick=function(){if(idx+1<stories.length){idx++;paint();}else close();}; document.getElementById('so').onclick=function(){close();openProduct(p.id);};
+        timer=setTimeout(function(){if(idx+1<stories.length){idx++;paint();}else close();},5500);
+      }
+      paint();
+    }
+
+    function render(){
+      var m=document.getElementById('main'); renderNav();
+      if(state.tab==='catalog') renderCatalog(m);
+      else if(state.tab==='favorites') renderFavorites(m);
+      else if(state.tab==='cart') renderCart(m);
+      else if(state.tab==='orders') renderOrders(m);
+    }
+    render();
+  })();
+  </script>
+</body>
+</html>
